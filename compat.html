@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC-compatible — 公开向量 v0.1.0</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1a1a1a}
+h1{font-size:28px;margin-bottom:.2em}h2{font-size:19px;margin-top:1.6em;border-left:4px solid #2b6cb0;padding-left:10px}
+code,pre{background:#f5f5f5;border-radius:4px}code{padding:1px 5px;font-size:.92em}pre{padding:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #ddd;padding:6px 10px;text-align:left;font-size:.95em}
+.ok{color:#276749;font-weight:600}.bad{color:#9b2c2c}
+.note{background:#fffbea;border:1px solid #f6e05e;padding:12px;border-radius:6px;font-size:.94em}
+</style>
+</head>
+<body>
+<h1>UIBC-compatible（公开向量 v0.1.0）</h1>
+<p>本页定义一句可执行的声明，而不是一个认证。定义：<b>用官方 20 条向量跑自己的回执校验逻辑，5 条有效全部通过、15 条篡改全部拒绝（20/20）</b>，并公开向量摘要。</p>
+
+<h2>一、声明模板</h2>
+<pre>Claim: UIBC-compatible (public vectors v0.1.0)
+vectors_sha256: a8fa6f1aacf646473adc205c2e841cc960da8127a2850abdc314c9f0149fa88b
+verifier_commit: &lt;your commit&gt;
+profile_version: uibc-evaluation-receipt/0.1.0
+run_at: &lt;ISO 8601&gt;
+result: 20/20</pre>
+<p class="note">没有 <code>vectors_sha256</code> 的声明无法核对，视为无效。向量集若变更（摘要不同），旧声明立即失效。</p>
+
+<h2>二、怎么跑</h2>
+<pre>pip install cryptography
+python verify_vectors.py     # 期望输出：vectors 20/20
+python run_negative_control.py   # 期望：negative control OK</pre>
+
+<h2>三、下载</h2>
+<table>
+<tr><th>件</th><th>说明</th></tr>
+<tr><td><a href="compat/uibc-compat-20261130.zip">uibc-compat-20261130.zip</a></td><td>向量、验签器、负控、SPEC、声明规则</td></tr>
+<tr><td><a href="https://doi.org/10.5281/zenodo.24657516">DOI 10.5281/zenodo.24657516</a></td><td>Zenodo 归档（可引用）</td></tr>
+<tr><td>vectors.json sha256</td><td><code>a8fa6f1aacf646473adc205c2e841cc960da8127a2850abdc314c9f0149fa88b</code></td></tr>
+</table>
+
+<h2>四、允许 / 禁止</h2>
+<table>
+<tr><th class="ok">可以说</th><th class="bad">不能说</th></tr>
+<tr><td>Passes UIBC public vectors v0.1.0 (20/20)</td><td>UIBC 认证 / 官方认证</td></tr>
+<tr><td>UIBC-compatible receipt format (v0.1.0)</td><td>UIBC 标准 / 国际标准</td></tr>
+<tr><td>回执可离线验签，见 vectors_sha256</td><td>唯一 / 首家 / 全面兼容</td></tr>
+</table>
+
+<h2>五、边界</h2>
+<ul>
+<li>通过向量只证明<b>格式与拒绝行为</b>，不证明评测质量；</li>
+<li>不是认证、不是标准、不代表任何组织背书；</li>
+<li>“UIBC”仅作项目名，不作商标主张；</li>
+<li>我们不做撤销名单：失效由声明方自行更正，第三方按摘要核对。</li>
+</ul>
+
+<h2>六、为什么不做成认证</h2>
+<p>认证需要主体、责任、申诉与保险，我们目前都没有；认证还会制造“交钱过关”的激励，破坏可复跑性。声明式兼容门槛低，反而更容易被采用。</p>
+
+<p style="margin-top:2.4em;font-size:.9em;color:#666">版本 v0.1.0 · 2026-11-30 · 草案，非标准</p>
+</body>
+</html>
