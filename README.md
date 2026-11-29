@@ -402,22 +402,22 @@ job summary 里，但不判红——基线老了这个信号交给人类决定�
 - 公开仓 `UIBC/uibc-bench` 上线，可被其他账号与会话直接克隆使用；公开的是快照，完整历史仍在本地 bundle
 
 
-## Claim compatibility (public vectors v0.2.0)
+## Claim compatibility (public vectors v0.3.0)
 
-`UIBC-compatible (public vectors v0.2.0)` means: pass all 20 vectors — 5 valid receipts verify, 15 tampered or rule-violating receipts are rejected — and publish the digest of the vector set you ran.
+`UIBC-compatible (public vectors v0.3.0)` means: pass all 20 vectors — 5 valid receipts verify, 15 tampered or rule-violating receipts are rejected — and publish the digest of the vector set you ran.
 
-v0.2.0 supersedes v0.1.0 and fixes five published weaknesses: `issuer` and `status_counts` are inside the signed body, counts must be non-negative and sum to `total`, and `total >= 1`.
+v0.3.0 adopts `claim`, `manifest_digest` and `coverage {planned, exercised}` from the ClaimReceipt line of work, so a receipt states what it is allowed to support and whether the committed experiment set was fully exercised. Signed fields: 12.
 
 - Kit and rules: https://uibc.github.io/uibc-bench/compat.html
-- Archived kit (DOI): https://doi.org/10.5281/zenodo.24658037
-- `vectors_sha256` (v0.2.0): `3acc5bdc440c6e7e79a4d1eb42303305ba5b2ec2be2f74c597cbf0511dd647c5`
-- v0.1.0 remains checkable at DOI `10.5281/zenodo.24657516` (profile `.../0.1.0`); the two profiles are not interchangeable.
+- Archived kit (DOI): https://doi.org/10.5281/zenodo.24658305
+- `vectors_sha256` (v0.3.0): `0eb096acf0744f14e55b8e90a869f2c049508062b02718fa7fff78812b76b962`
+- Earlier versions remain checkable: v0.2.0 `10.5281/zenodo.24658037`, v0.1.0 `10.5281/zenodo.24657516`. The three profiles are not interchangeable.
 
 ```text
-Claim: UIBC-compatible (public vectors v0.2.0)
-vectors_sha256: 3acc5bdc440c6e7e79a4d1eb42303305ba5b2ec2be2f74c597cbf0511dd647c5
+Claim: UIBC-compatible (public vectors v0.3.0)
+vectors_sha256: 0eb096acf0744f14e55b8e90a869f2c049508062b02718fa7fff78812b76b962
 verifier_commit: <your commit>
-profile_version: uibc-evaluation-receipt/0.2.0
+profile_version: uibc-evaluation-receipt/0.3.0
 run_at: <ISO 8601>
 result: 20/20
 ```
