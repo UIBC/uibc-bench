@@ -76,11 +76,15 @@ def fingerprint():
         fp["repo_head"] = (g2.stdout or "").strip() or "?"
     except Exception:
         pass
-    # 外网可达性：被测侧网络依赖项是否会卡，靠这一项解释
+    # 外网可达性：用线程硬超时，避免 DNS 解析不归 timeout 管而卡死整组
+    import concurrent.futures
+    def _probe(host, port):
+        socket.create_connection((host, port), timeout=8).close()
     for host, port, key in (("github.com", 443, "github"), ("iaisp.teleinfo.cn", 443, "iaisp")):
         t0 = time.time()
         try:
-            socket.create_connection((host, port), timeout=8).close()
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+                ex.submit(_probe, host, port).result(timeout=12)
             fp[key + "_reachable_ms"] = int((time.time() - t0) * 1000)
         except Exception as e:
             fp[key + "_unreachable"] = repr(e)[:80]
@@ -101,18 +105,42 @@ def run_stream(args, outfile, cwd=REPO, timeout=900):
     谁也无法判断卡在哪条用例。改成落盘流式输出：超时也留证据。
     """
     e = dict(os.environ); e.setdefault("PYTHONIOENCODING", "utf-8")
+    e.setdefault("PYTHONUNBUFFERED", "1")
     e.update(_tmp_env())
-    e["PYTHONPATH"] = REPO + (os.pathsep + e["PYTHONPATH"] if e.get("PYTHONPATH") else "")
     os.makedirs(os.path.dirname(outfile), exist_ok=True)
     t0 = time.time()
-    f = open(outfile, "w", encoding="utf-8", errors="replace")
-    p = subprocess.Popen([PY] + args, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, env=e)
+    f = open(outfile, "w", encoding="utf-8", errors="replace", buffering=1)
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    p = subprocess.Popen([PY] + args, cwd=cwd, stdout=f, stderr=subprocess.STDOUT,
+                         env=e, creationflags=flags)
     timed_out = False
-    try:
-        p.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        p.kill(); p.wait()
+    last_hb = time.time()
+    while True:
+        if p.poll() is not None:
+            break
+        if time.time() - t0 > timeout:
+            timed_out = True
+            try:
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)],
+                                   capture_output=True, timeout=60)
+                else:
+                    p.kill()
+            except Exception:
+                pass
+            try:
+                p.wait(timeout=30)
+            except Exception:
+                pass
+            break
+        if time.time() - last_hb > 30:
+            try:
+                with open(outfile + ".heartbeat", "a", encoding="utf-8") as hb:
+                    hb.write("%s alive %.0fs\n" % (time.strftime("%H:%M:%S"), time.time() - t0))
+            except Exception:
+                pass
+            last_hb = time.time()
+        time.sleep(5)
     f.close()
     try:
         txt = open(outfile, encoding="utf-8", errors="replace").read()
@@ -142,7 +170,7 @@ def d1_unittest():
     # 命令用被测仓 README 里写的那一条（`python -m pytest -q`），不是 unittest discovery：
     # 2026-11-24 实测，同一提交 unittest 只收 1157 例、pytest 收 1589 例；用前者会把
     # 一个 pytest 风格用例（module 级 importorskip）记成 FAIL，而外人照文档跑其实是绿的。
-    code, txt, dt, timed_out = run_stream(["-m", "pytest", "-q"], outp, timeout=900)
+    code, txt, dt, timed_out = run_stream(["-m", "pytest", "-q", "--timeout", "120"], outp, timeout=900)
     retried = False
     retry_note = ""
     if code != 0 and not timed_out:
@@ -162,7 +190,7 @@ def d1_unittest():
             o2 = os.path.join(KIT, "runs", "d1_single_rerun_%d.log" % run_n)
             # 用 pytest -k 单跑：unittest 的 `-m unittest 模块.类.方法` 在本仓需要 tests 在 sys.path，
             # 写错路径会把"脚本没跑起来"误读成"用例失败"（v0.4.5 修的就是这个假阴性）。
-            c2, t2, _, to2 = run_stream(["-m", "pytest", f_rel, "-k", meth, "-q"], o2, timeout=300)
+            c2, t2, _, to2 = run_stream(["-m", "pytest", f_rel, "-k", meth, "-q", "--timeout", "120"], o2, timeout=300)
             ok2 = (c2 == 0 and not to2 and "no tests ran" not in t2)
             run_ok += 1 if ok2 else 0
             details.append("%s -> %s" % (meth[:60], "PASS" if ok2 else "FAIL"))
