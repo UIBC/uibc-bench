@@ -24,5 +24,18 @@
   "result": "20/20",
   "note": "self-run; v0.2.0",
   "prev_digest": "sha256:bad4fdf21579b64f4666dde682f2fe86d25bb98340cd2d43113a297a0ee262e4"
+ },
+ {
+  "seq": 3,
+  "date": "2026-11-30",
+  "kind": "baseline",
+  "party": "UIBC maintainer (baseline, v0.3.0)",
+  "affiliation": "",
+  "at_commit": "54f30bf",
+  "vectors_sha256": "0eb096acf0744f14e55b8e90a869f2c049508062b02718fa7fff78812b76b962",
+  "profile_version": "uibc-evaluation-receipt/0.3.0",
+  "result": "20/20",
+  "note": "self-run; v0.3.0",
+  "prev_digest": "sha256:d3afebe93bf47efa28543a5c9f67d5f18d9f9b126c9e0d6358858d9777cf65e0"
  }
 ]
