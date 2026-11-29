@@ -27,4 +27,5 @@ footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4
 <footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 本页为 AI 接待口径，具体以规则为准</footer>
 </div><h2>13. 为什么不给一个总分？</h2><p>单一分会把不同风险压成一个数。我们按层给分（L-A 包 60 例、L-B DID 6 例），某一层 PASS 不能推出另一层通过；回执里保留逐例结果。据我们所知，AIR 等公开项目提供 0–1000 的综合信任分，我们明确不采用这一形态；这是取舍不同，不是能力高低。</p>
 <h2>14. UIBC 是唯一的吗？</h2><p>不是。公开同域工作至少有 AIR（DID+VC 信任注册）、ATEP（agent passport）、Verifiable Agent Insurance（可验证执行与保险）、VeritasBench（governability 基准）。我们的差异只在场景级 PASS/FAIL/BLOCKED 与可离线验签回执；在线注册中心与公开基准我们都还没有。</p>
+<h2>15. 怎么声明自己兼容 UIBC？</h2><p>跑公开 20 条向量（5 条有效 + 15 条篡改），5 条全过、15 条全拒即 20/20，然后公开 <code>vectors_sha256</code>。规则与下载见 <a href="compat.html">/compat.html</a>；归档 DOI 10.5281/zenodo.24657516。不是认证，不收费。</p>
 </body></html>
