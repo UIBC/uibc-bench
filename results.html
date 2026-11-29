@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · 外部结果与发布前审查（2026-11-29）</title>
+<style>
+:root{--bg:#0b1220;--ink:#e8eef7;--mut:#93a4bd;--line:#1e2a3f;--acc:#4cc9f0;--ok:#37d67a;--warn:#f5a524;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+nav{display:flex;gap:18px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}nav a{color:var(--mut)}
+h1{font-size:30px;margin:30px 0 6px}h2{font-size:19px;margin:28px 0 8px}p{color:#c9d5e6}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#12233a;color:var(--acc);border:1px solid #1d3b5c}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#101c30;color:var(--mut)}.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#0e1728;margin:12px 0}
+code{background:#0a1424;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;color:var(--mut);font-size:13px}
+</style></head><body><div class="wrap">
+<nav><a href="./">首页</a><a href="rules.html">规则</a><a href="board.html">榜单</a><a href="private.html">私有集</a><a href="results.html" style="color:#e8eef7;font-weight:600">外部结果</a><a href="faq.html">FAQ</a><a href="register.html">报名</a><a href="terms.html">条款</a></nav>
+
+<span class="badge">2026-11-29 · 内部复核包（未发布）</span>
+<h1>外部结果与发布前审查</h1>
+<p>两件事分开说：**外部人实际做了什么**，以及**我们自己的发布前审查过了几门**。两者都不写成“已认证”。</p>
+
+<h2>一、外部结果（真实发生的）</h2>
+<table>
+<tr><th>对象</th><th>结果</th><th>性质</th><th>证据</th></tr>
+<tr><td><b>NTI-1</b>（Abisheek）</td><td class="ok">15/15 变异被拒；映射描述被确认可作 canonical；实现 <code>run_record.py</code>（9 条篡改控制）</td><td>外部维护者书面确认</td><td><a href="https://github.com/abisheakp197/nti-spec/commit/8f92226">commit 8f92226</a></td></tr>
+<tr><td><b>Konrad Gruszka</b>（b7n0de）</td><td class="ok">盲跑 12 例 <b>10/12</b>；抓出 2 条用例缺陷（08/09）</td><td>外部盲跑（非背书）</td><td>冻结哈希 <code>7a03c4f8…8aeb</code></td></tr>
+<tr><td>UIBC 私有集外部 runner</td><td class="warn">0</td><td>NV</td><td>—</td></tr>
+<tr><td>人类专家签署</td><td class="warn">0</td><td>NV（P13）</td><td>—</td></tr>
+</table>
+
+<h2>二、发布前审查（机器门）</h2>
+<table>
+<tr><th>门</th><th>内容</th><th>结果</th></tr>
+<tr><td>P1</td><td>账号对表 / 走流程</td><td class="ok">PASS</td></tr>
+<tr><td>P2</td><td>全面调研（含 References/NV）</td><td class="ok">PASS</td></tr>
+<tr><td>P3</td><td>红队（四视角 + 处置）</td><td class="ok">PASS</td></tr>
+<tr><td>P4</td><td>外人零凭据实测</td><td class="ok">PASS</td></tr>
+<tr><td>P5</td><td>外部 AI 全量（本地 qwen3.5:9b，标非独立）</td><td class="ok">PASS</td></tr>
+<tr><td>P6</td><td>引用链接直达</td><td class="ok">6/6 200</td></tr>
+<tr><td>P7</td><td>可视化</td><td class="ok">PASS</td></tr>
+<tr><td>P8</td><td>GitHub 外人角度实测</td><td class="ok">PASS</td></tr>
+<tr><td>P9–P12</td><td>证据/授权/回源/权属</td><td class="ok">PASS</td></tr>
+<tr><td><b>P13</b></td><td><b>专家签署</b></td><td class="bad">FAIL（无人类专家）</td></tr>
+<tr><td>P14–P17</td><td>证据等级/清单/统计/零上下文</td><td class="ok">PASS</td></tr>
+</table>
+<p><b>VERDICT: BLOCKED (1 门未过)</b> —— 这是诚实的阻塞：不能拿维护者确认冒充人类专家签署。</p>
+
+<h2>三、可点开的证据</h2>
+<div class="card">
+<p>
+<a href="https://github.com/UIBC/uibc-bench/discussions/31">Discussion #31</a> ·
+<a href="https://github.com/abisheakp197/nti-spec/commit/8f92226">NTI 8f92226</a> ·
+<a href="https://github.com/abisheakp197/nti-spec/blob/8f92226/conformance/run_record.py">run_record.py</a> ·
+<a href="https://github.com/probityai/agent-evidence-vectors/pull/778">AEE PR #778</a> ·
+<a href="private.html">私有集锚页</a> ·
+<a href="register.html">内测报名</a>
+</p>
+<p style="color:#93a4bd">证书/站点：<code>uibc.github.io/uibc-bench</code> 为当前主入口；<code>medxpert.cn/uibc/</code> 因 CDN 边缘重置暂不可达（源站 200）。</p>
+</div>
+
+<h2>四、可以说 / 不能说</h2>
+<table>
+<tr><th>可以说</th><th>不能说</th></tr>
+<tr><td>“外部维护者书面确认了映射，并实现了可离线验签的 run record”</td><td>“被标准组织采纳”</td></tr>
+<tr><td>“外部盲跑 10/12，并因此改掉了两条用例”</td><td>“外部验证通过”</td></tr>
+<tr><td>“16/17 门通过，P13 明确为 NV”</td><td>“全部门通过 / 全面超越”</td></tr>
+</table>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 内部复核页，非认证、非背书</footer>
+</div></body></html>
