@@ -60,5 +60,6 @@ python run_negative_control.py   # 期望：negative control OK</pre>
 <p>认证需要主体、责任、申诉与保险，我们目前都没有；认证还会制造“交钱过关”的激励，破坏可复跑性。声明式兼容门槛低，反而更容易被采用。</p>
 
 <p style="margin-top:2.4em;font-size:.9em;color:#666">版本 v0.1.0 · 2026-11-30 · 草案，非标准</p>
+<h2>七、复现登记（append-only）</h2><p>每次外部 run 进 <a href="compat/registry.html">登记页</a>：party / commit / vectors_sha256 / result / prev_digest，链式不可删，另有 HEAD 摘要防末行改写。本地基线已登记，<b>外部 run 仍为 0</b>。</p>
 </body>
 </html>
