@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · FAQ</title>
+<style>body{margin:0;background:#0b1220;color:#e8eef7;font:16px/1.7 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}a{color:#4cc9f0}nav{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #1e2a3f;font-size:14px}nav a{color:#93a4bd}
+h1{font-size:28px;margin:30px 0 8px}h2{font-size:17px;margin:26px 0 6px}p{color:#c9d5e6}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#241b06;color:#f5a524;border:1px solid #4a3a12}
+code{background:#0a1424;border:1px solid #1e2a3f;padding:1px 6px;border-radius:6px;font-size:13px}
+footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4bd;font-size:13px}</style></head><body><div class="wrap">
+<nav><a href="./">首页</a><a href="rules.html">规则</a><a href="board.html">榜单</a><a href="faq.html" style="color:#e8eef7;font-weight:600">FAQ</a><a href="register.html">报名</a><a href="terms.html">条款</a></nav>
+<span class="badge">AI 接待口径 · 未开放报名</span>
+<h1>FAQ</h1>
+
+<h2>1. 报名要钱吗？</h2><p>不要。参赛方自付机器与带宽；平台不收报名费、不抽成。</p>
+<h2>2. 谁能参加？</h2><p>个人、团队、公司都可以。v0 只收 uibc-core 兼容实现（目录含 <code>uibc_core/</code>）；通用 subject 等 adapter。</p>
+<h2>3. 要交什么？</h2><p>subject + 主体声明；v0.1 起加 <code>uibc.subject.json</code>。</p>
+<h2>4. BLOCKED 是什么意思？</h2><p>前置缺失（依赖/网络/平台），不是失败；补上可重跑。榜单里 BLOCKED 按 0 分计入，但给一次环境补救重跑。</p>
+<h2>5. FAIL 了怎么办？</h2><p>拿逐检查诊断与 reason_code；修完 30 天后可重跑（每季 2 次 Full 的额度按规则）。</p>
+<h2>6. 能用自家模型/闭源吗？</h2><p>可以。开源榜要仓库 + 固定 commit；商业榜只公开回执。</p>
+<h2>7. 我的数据怎么处理？</h2><p>回执只含去标识化数据（昵称/哈希/计数/reason_code），不含路径与凭据；原始 run 留存 90 天后删除；回执可能存境外代码托管平台。</p>
+<h2>8. 多久出结果？</h2><p>Smoke 当天；Full 提交后 5 个工作日内；申诉 72h 内提，5 个工作日内答复。</p>
+<h2>9. 判错了怎么办？</h2><p>申诉附 Run ID + 证据；独立复核小组审查，具名人类持有人终局裁定，理由随分数公示。</p>
+<h2>10. AI 评委怎么保证公平？</h2><p>九席 AI 明示；规则先行、双 AI 交叉、异议进人类例外队列；任何人可用公开向量复算推翻判定。</p>
+<h2>11. 我的数据存在哪、存多久、怎么删？</h2><p>原始 run 留平台 90 天（申诉件延至结案后 30 天）；回执在代码托管平台；删除请求走赛事邮箱，7 个工作日内处理。</p>
+<h2>12. 你们是认证机构吗？</h2><p>不是。我们只出“本季判定”，不认证、不背书；<code>PASS</code> 不等于“安全”。</p>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 本页为 AI 接待口径，具体以规则为准</footer>
+</div></body></html>

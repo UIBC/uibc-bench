@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · 规则（v0.7.1 草案）</title>
+<style>body{margin:0;background:#0b1220;color:#e8eef7;font:16px/1.7 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}a{color:#4cc9f0}nav{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #1e2a3f;font-size:14px}nav a{color:#93a4bd}
+h1{font-size:28px;margin:30px 0 8px}h2{font-size:19px;margin:28px 0 8px}p,li{color:#c9d5e6}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #1e2a3f;padding:8px 10px;text-align:left}th{background:#101c30;color:#93a4bd}
+code{background:#0a1424;border:1px solid #1e2a3f;padding:1px 6px;border-radius:6px;font-size:13px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#241b06;color:#f5a524;border:1px solid #4a3a12}
+footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4bd;font-size:13px}</style></head><body><div class="wrap">
+<nav><a href="./">首页</a><a href="rules.html" style="color:#e8eef7;font-weight:600">规则</a><a href="board.html">榜单</a><a href="private.html">私有集</a><a href="faq.html">FAQ</a><a href="register.html">报名</a><a href="terms.html">条款</a></nav>
+<span class="badge">草案 v0.7.1 · 未生效</span>
+<h1>规则摘要</h1>
+<p>完整文本在仓库 <code>rules/RULES.md</code>、<code>SCORING.md</code>、<code>PRIVATE-SET.md</code>。本页只摘要，冲突以仓库为准。</p>
+
+<h2>一、三赛道</h2>
+<table>
+<tr><th>赛道</th><th>交什么</th><th>主指标</th></tr>
+<tr><td>A · Build</td><td>subject + 主体声明</td><td>verified → PASS 率 → FAIL 少</td></tr>
+<tr><td>B · Break</td><td>最小证据包</td><td>确认 break 数 → 最小性 → 影响面</td></tr>
+<tr><td>C · Instrument</td><td>gate/checker/judge</td><td>私有变异体捕获率 − 正控误杀率</td></tr>
+</table>
+
+<h2>二、排名门槛</h2>
+<ul>
+<li>只跑公开 Smoke → 仅 L1 徽章，<b>不排名</b>；</li>
+<li>进排名须：公开 Full + 私有 Full + 签名回执 + 确定性复跑一致；</li>
+<li><b>BLOCKED 组按 0 分计入</b>；平台核验“确实不可跑”才计 BLOCKED，否则按 FAIL；</li>
+<li>环境原因 BLOCKED 可在主办方环境重跑一次；第二次仍 BLOCKED 按 0。</li>
+</ul>
+
+<h2>三、满分条件</h2>
+<p>公开 100% + 私有 100% + 确定性 2/2 + 无 BLOCKED + 回执完整。任一不满，榜单显示实际通过率与缺口，不显示“100%”。</p>
+<p>n &lt; 5 时展示明细并标“样本不足，暂不排名”。</p>
+
+<h2>四、裁判</h2>
+<ul>
+<li>C 赛道仪器必须先让至少一条负控变红，否则不排名；</li>
+<li>组委会席位提交的件/仪器只展示、不排名；</li>
+<li>申诉：独立复核小组（≥1 名非组委会），具名人类持有人终局裁定。</li>
+</ul>
+
+<h2>五、隐私与数据</h2>
+<ul>
+<li>榜单只公开昵称 + 哈希 + 计数；</li>
+<li>原始 run 留存 90 天（境内存储），之后只留回执；删除请求优先；</li>
+<li>回执只含去标识化数据；<code>telemetry: none</code>。</li>
+</ul>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 草案，未生效</footer>
+</div></body></html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · 加入内测名单</title>
+<style>body{margin:0;background:#0b1220;color:#e8eef7;font:16px/1.7 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}a{color:#4cc9f0}nav{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #1e2a3f;font-size:14px}nav a{color:#93a4bd}
+h1{font-size:28px;margin:30px 0 8px}h2{font-size:18px;margin:26px 0 6px}p,li{color:#c9d5e6}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#241b06;color:#f5a524;border:1px solid #4a3a12}
+code{background:#0a1424;border:1px solid #1e2a3f;padding:1px 6px;border-radius:6px;font-size:13px}
+pre{background:#0a1424;border:1px solid #1e2a3f;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4bd;font-size:13px}</style></head><body><div class="wrap">
+<nav><a href="./">首页</a><a href="rules.html">规则</a><a href="board.html">榜单</a><a href="private.html">私有集</a><a href="faq.html">FAQ</a><a href="register.html" style="color:#e8eef7;font-weight:600">报名</a><a href="terms.html">条款</a></nav>
+<span class="badge">内测名单 · 尚未开放正式报名</span>
+<h1>加入内测名单</h1>
+<p>正式赛季尚未开放。现在登记的是**内测意向**：我们会先邀请少量 subject 跑通 entry → verified → board，再公布正式日期。</p>
+
+<h2>怎么登记（30 秒）</h2>
+<p>发一封邮件到 <a href="mailto:zhaoxinghua07@126.com?subject=UIBC%20Season%201%20beta">zhaoxinghua07@126.com</a>，主题写 <code>UIBC Season 1 beta</code>，正文只需四行：</p>
+<pre>subject: 你的项目名（或匿名代号）
+repo:    https://github.com/...（没有可写 none）
+commit:  40 位 commit（没有可写 none）
+os:      Windows / Linux / macOS + Python 版本</pre>
+<p>不想公开真名可以只写代号；回执只存哈希与代号。</p>
+
+<h2>接下来会发生什么</h2>
+<ul>
+<li>1 个工作日内回一封确认，附 15 分钟 runner kit；</li>
+<li>你跑完 12 组（或 quick 9 组），回传 <code>summary.json</code> 与 commit；</li>
+<li>平台用 <code>git rev-parse</code> 复核 head、签名回执；</li>
+<li>通过后进入榜单（smoke-only 先展示；私有 Full + 确定性后才 ranked）。</li>
+</ul>
+
+<h2>你能得到什么</h2>
+<ul>
+<li>一份带签名与时间戳的 <code>verified</code> 回执（可公开引用）；</li>
+<li>逐检查诊断（哪条 FAIL、reason_code 是什么）；</li>
+<li>找到的缺口进下一季语料，署名或匿名由你选。</li>
+</ul>
+
+<h2>我们不承诺什么</h2>
+<ul>
+<li>不承诺“通过即认证”——这是实测记录，不是认证；</li>
+<li>不承诺正式赛季日期；</li>
+<li>不收钱、不签排他、不要求改代码。</li>
+</ul>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 内测登记，未开放正式报名</footer>
+</div></body></html>

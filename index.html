@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · 可验证的 agent 赛事</title>
+<style>
+:root{--bg:#0b1220;--ink:#e8eef7;--mut:#93a4bd;--line:#1e2a3f;--acc:#4cc9f0;--ok:#37d67a;--warn:#f5a524}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+nav{display:flex;gap:18px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav a{color:var(--mut)}nav a.on{color:var(--ink);font-weight:600}
+h1{font-size:34px;line-height:1.25;margin:34px 0 10px}
+h2{font-size:20px;margin:34px 0 10px}
+p{color:#c9d5e6}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#12233a;color:var(--acc);border:1px solid #1d3b5c}
+.badge.warn{color:var(--warn);border-color:#4a3a12;background:#241b06}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#0e1728}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:#101c30;color:var(--mut)}
+code{background:#0a1424;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:13px}
+pre{background:#0a1424;border:1px solid var(--line);padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+.note{color:var(--mut);font-size:13px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:13px}
+</style></head><body><div class="wrap">
+<nav>
+<a class="on" href="./">首页</a><a href="rules.html">规则</a><a href="board.html">榜单</a><a href="private.html">私有集</a><a href="faq.html">FAQ</a><a href="register.html">报名</a><a href="terms.html">条款</a>
+</nav>
+
+<span class="badge warn">Season 1 · 内测准备中（未开放报名）</span>
+<h1>进门 15 分钟，<br>造假很难。</h1>
+<p>UIBC 是一个“证据门槛”的 agent 赛事：每个榜单记录都带主办方签名与外部时间戳，裁判自己也要先过负控。我们评的是“别人能不能复算”，不是“能力分数”。</p>
+
+<h2>三条赛道</h2>
+<div class="grid">
+<div class="card"><h3>A · Build</h3><p>交 subject，跑 12 组 + 私有组；verified 才排名，逐检查给诊断。</p></div>
+<div class="card"><h3>B · Break</h3><p>交“让判定出错”的最小证据包；平台复现 3 次 ≥2 次才算破。</p></div>
+<div class="card"><h3>C · Instrument</h3><p>交 gate/checker/judge；必须先让一条负控变红，否则不许评别人。</p></div>
+</div>
+
+<h2>为什么不一样</h2>
+<table>
+<tr><th>项</th><th>UIBC</th><th>常见榜单</th></tr>
+<tr><td>榜单记录</td><td>每行：签名 + RFC3161 + DSSE</td><td>多为分数或配置签名</td></tr>
+<tr><td>不可跑</td><td>BLOCKED 计 0，但给一次补救重跑</td><td>多为剔除/忽略</td></tr>
+<tr><td>裁判</td><td>裁判先过负控，才可评人</td><td>裁判不受测</td></tr>
+<tr><td>满分</td><td>公开 100% + 私有 100% + 确定性 + 无 BLOCKED + 回执完整</td><td>单一总分</td></tr>
+</table>
+
+<h2>怎么开始</h2>
+<pre>git clone https://github.com/UIBC/uibc-bench.git
+cd uibc-bench && python -m venv .venv
+pip install -e .
+python run.py --subject &lt;your-tree&gt; --attest --out runs/$(date +%Y%m%d)</pre>
+<p class="note">v0 只收 uibc-core 兼容实现（目录含 <code>uibc_core/</code>）；通用 subject 等 adapter 规格。</p>
+
+<h2>现在到哪一步</h2>
+<p>规则 v0.7.1、回执签名、RFC3161 锚定、DSSE/AEE 互操作已通过自测；<b>尚未开放报名</b>，也还没有外部 runner。第一季开放前会在这里公布日期与入口。</p>
+
+<footer>
+© 2026 Xinghua Zhao · Independent researcher · ORCID 0009-0001-0512-1237<br>
+本站为 UIBC Season 1 预览页，不是认证机构；<code>PASS</code> 不等于“安全”。
+</footer>
+</div></body></html>

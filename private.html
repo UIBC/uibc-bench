@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · 私有集（公开锚）</title>
+<style>body{margin:0;background:#0b1220;color:#e8eef7;font:16px/1.7 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px}a{color:#4cc9f0}nav{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #1e2a3f;font-size:14px}nav a{color:#93a4bd}
+h1{font-size:28px;margin:30px 0 8px}h2{font-size:18px;margin:26px 0 6px}p,li{color:#c9d5e6}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:#241b06;color:#f5a524;border:1px solid #4a3a12}
+code{background:#0a1424;border:1px solid #1e2a3f;padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid #1e2a3f;padding:8px 10px;text-align:left}th{background:#101c30;color:#93a4bd}
+footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4bd;font-size:13px}</style></head><body><div class="wrap">
+<nav><a href="./">首页</a><a href="rules.html">规则</a><a href="board.html">榜单</a><a href="private.html" style="color:#e8eef7;font-weight:600">私有集</a><a href="faq.html">FAQ</a><a href="register.html">报名</a><a href="terms.html">条款</a></nav>
+<span class="badge">公开锚 · 内容不公开</span>
+<h1>私有集（只公示锚）</h1>
+<p>公开 Smoke 用于预检；私有 Full 用于防过拟合。私有题面与期望判定不公开，只公示“有多少条、覆盖哪些检查、manifest 哈希”。</p>
+
+<h2>规模与覆盖</h2>
+<table>
+<tr><th>项</th><th>值</th></tr>
+<tr><td>总例数</td><td><b>60</b>（7 个公开 fixture 副本 + 53 个结构性变异）</td></tr>
+<tr><td>覆盖</td><td>11 组、S1–S6</td></tr>
+<tr><td>判定分布（参考验证器实测）</td><td>PASS 10 / FAIL 49 / INCONCLUSIVE 1</td></tr>
+<tr><td>MANIFEST sha256</td><td><code>7a59f86d5283f869f338beb1f4a04c54d3a6700bf96d0ae1a866300eed95e386</code></td></tr>
+</table>
+
+<h2>托管与发布</h2>
+<ul>
+<li>2-of-3 角色托管（主保管 / 备份 / 见证），文件只写角色；</li>
+<li>W0 只公示上面的哈希与计数；<b>不公示</b> manifest 内容与题面；</li>
+<li>赛季结束 30 天后发布；替换题重公示哈希并说明原因；</li>
+<li>泄漏处置：题面提前公开即作废补题；日志泄漏即停跑重封存。</li>
+</ul>
+
+<h2>它能证明什么</h2>
+<ul>
+<li>“有一个 60 条的私有集，覆盖 11 组、6 类检查，且哈希可核”——这条可被任何人复算；</li>
+<li>“参考实现 60/60 一致”——这是自洽性，不是区分度；</li>
+<li>“换一个外部 subject 后掉分”——这才是私有 Full 的价值，目前还没有外部 subject。</li>
+</ul>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · 只公示锚，不公示题面</footer>
+</div></body></html>
