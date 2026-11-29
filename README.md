@@ -401,3 +401,23 @@ job summary 里，但不判红——基线老了这个信号交给人类决定�
 - 给「下一个接手的人或 Agent」补了三块料：`AGENTS.md`（三十秒定位 + 先读哪几件 + 怎么积累 + 硬约束）、`SECURITY_AND_ROLES.md`（三身份权限边界，评测号不进 UIBC 组织）、`CHANGELOG.md`（从 0.4.27 起的版本线）
 - 公开仓 `UIBC/uibc-bench` 上线，可被其他账号与会话直接克隆使用；公开的是快照，完整历史仍在本地 bundle
 
+
+## Claim compatibility (public vectors v0.1.0)
+
+UIBC-compatible (public vectors v0.1.0) means: pass all 20 vectors — 5 valid receipts verify, 15 tampered receipts are rejected — and publish the digest of the vector set you ran.
+
+- Kit and rules: https://uibc.github.io/uibc-bench/compat.html
+- Archived kit (DOI): https://doi.org/10.5281/zenodo.24657516
+- ectors_sha256: 8fa6f1aacf646473adc205c2e841cc960da8127a2850abdc314c9f0149fa88b
+- Claim template:
+
+`	ext
+Claim: UIBC-compatible (public vectors v0.1.0)
+vectors_sha256: a8fa6f1aacf646473adc205c2e841cc960da8127a2850abdc314c9f0149fa88b
+verifier_commit: <your commit>
+profile_version: uibc-evaluation-receipt/0.1.0
+run_at: <ISO 8601>
+result: 20/20
+`
+
+Passing proves the receipt format and rejection behaviour, not the quality of an evaluator. This is not a certification, not a standard, and not an endorsement.
