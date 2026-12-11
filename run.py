@@ -50,6 +50,31 @@ QUICK_SKIP = ("s04", "s05", "s08")   # 全量套件 / Windows 克隆 / 环境矩
 VERDICTS = ("PASS", "FAIL", "BLOCKED", "REFERENCE", "SKIP", "TIMEOUT")
 
 
+def _subject_commit(path):
+    """提交号：一次运行记录里唯一能让别人复算的字段。
+
+    summary.json 早先只写 subject 路径。路径不是树——同一个路径明天是另一棵树——于是
+    任何由这次运行派生的结论（回归、工单、报告）都无法指向"当时测的是什么"。
+    取不到就写 None 并在报告里显示 unknown，不要静默省略，也不要拿当前 HEAD 冒充。
+    """
+    try:
+        p = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return (p.stdout.strip() or None) if p.returncode == 0 else None
+
+
+def _subject_dirty(path):
+    """脏工作树要单独记：脏树上的运行，提交号本身不足以描述被测内容。"""
+    try:
+        p = subprocess.run(["git", "-C", path, "status", "--porcelain"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return bool(p.stdout.strip()) if p.returncode == 0 else None
+
+
 def platform_slug():
     if sys.platform.startswith("win"):
         return "windows"
@@ -376,7 +401,9 @@ def main():
 
     summary = dict(when=ts, subject=subject, timeout=args.timeout, groups=results, totals=totals,
                    baseline=os.path.relpath(baseline_path, HERE).replace(os.sep, "/"),
-                   baseline_note=baseline_why, platform=platform_slug())
+                   baseline_note=baseline_why, platform=platform_slug(),
+                   subject_commit=_subject_commit(subject),
+                   subject_dirty=_subject_dirty(subject))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=1)
     with open(os.path.join(out_dir, "run.log"), "w", encoding="utf-8") as f:
