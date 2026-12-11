@@ -63,7 +63,7 @@ def ensure_cert():
     try:
         r = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
                             "-keyout", key, "-out", cert, "-days", "3650",
-                            "-subj", "/CN=localhost"], capture_output=True, text=True)
+                            "-subj", "/CN=localhost"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
             return True
         print("[WARN] openssl 生成证书失败：%s" % (r.stderr or "")[:200])
@@ -77,7 +77,7 @@ def ensure_cert():
             try:
                 r2 = subprocess.run([exe, "-NoProfile", "-ExecutionPolicy", "Bypass",
                                      "-File", ps1, "-OutDir", pki],
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace")
             except FileNotFoundError:
                 continue
             if r2.returncode == 0 and os.path.isfile(cert) and os.path.isfile(key):

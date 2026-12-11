@@ -76,7 +76,7 @@ def run_one(kit, repo, port, shim_path, out_dir, tag):
     t0 = time.time()
     runs = os.path.join(kit, "runs")
     before = set(os.listdir(runs)) if os.path.isdir(runs) else set()
-    proc = subprocess.run(cmd, cwd=kit, env=env, capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=kit, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     dt = round(time.time() - t0, 1)
     # 只认"这次新生成"的 run 目录：启动前先记下已有名字，跑完取差集。
     # 教训：以前用"排序最后一个 *_official"，会读到上一次的 summary，把旧绿当成新绿。

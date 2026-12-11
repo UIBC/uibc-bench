@@ -23,7 +23,7 @@ def anonymous_ls_remote(slug, retries=3):
     attempts = []
     for i in range(retries):
         p = subprocess.run(["git", "-c", "credential.helper=", "ls-remote", url, "HEAD"],
-                           capture_output=True, text=True, env=env, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=60)
         out = (p.stdout or "").strip()
         err = (p.stderr or "").strip()
         attempts.append({"try": i + 1, "code": p.returncode, "stdout": out, "stderr": err})
