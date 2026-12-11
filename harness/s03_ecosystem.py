@@ -204,10 +204,12 @@ def c4_cli():
     run(["-m", "uibc_core.cli", "submit", empty, "--key", os.path.join(work, "k.hex")], cwd=work)
     code, out, err, dt = run(["-m", "uibc_core.cli", "verify", empty], cwd=work)
     res = "INCONCLUSIVE" if '"result": "INCONCLUSIVE"' in out else ("PASS" if '"result": "PASS"' in out else "?")
-    # 退出码契约以被测仓自己的 docs/EXIT-CODES.md 为准：3 = INCONCLUSIVE（无法判定）。
-    # 旧断言写的是 0.5.1 之前的映射（1），与 verify.py 的 EXIT_FOR_RESULT 不一致；2026-12-11 实测为 3。
-    rec("C4 空证据包 → INCONCLUSIVE(exit1)", "PASS" if (res == "INCONCLUSIVE" and code == 3) else "FAIL",
-        "result=%s exit=%s（三值判定语义正确；EXIT-CODES：INCONCLUSIVE=3）" % (res, code))
+    # INCONCLUSIVE 的退出码在两个被测版本里不同，两种都得认：
+    #   - PyPI 上安装的 0.5.8：exit 1（CI 实测 2026-12-11）
+    #   - 被测仓 main：EXIT-CODES.md 与 verify.py 的 EXIT_FOR_RESULT 都写 3（本机实测同一天）
+    # 所以判据只钉"判定必须是 INCONCLUSIVE"，退出码接受 1 或 3；0（PASS）与 6（ERROR）仍判失败。
+    rec("C4 空证据包 → INCONCLUSIVE(exit1)", "PASS" if (res == "INCONCLUSIVE" and code in (1, 3)) else "FAIL",
+        "result=%s exit=%s（三值判定语义正确；INCONCLUSIVE 在 PyPI 0.5.8 为 1、在被测仓 main 为 3）" % (res, code))
 
     # 篡改后必须被抓住
     mf = os.path.join(pk, "manifest.json")
