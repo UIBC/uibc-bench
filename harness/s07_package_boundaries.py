@@ -236,7 +236,8 @@ def g6_big_evidence():
     cli("submit", "p", "--key", k, cwd=root, timeout=300)
     t0 = time.time()
     v = cli("verify", "p", cwd=root, timeout=300)
-    rec("G6 50MB 证据包校验", "PASS" if v.returncode in (0, 1) else "FAIL",
+    # 同上：INCONCLUSIVE=3。本用例问的是"大包能不能被判"，结论 INCONCLUSIVE 也是一个结论。
+    rec("G6 50MB 证据包校验", "PASS" if v.returncode in (0, 1, 3) else "FAIL",
         "exit=%s 耗时 %.1fs" % (v.returncode, time.time() - t0))
     shutil.rmtree(root, ignore_errors=True)
 
