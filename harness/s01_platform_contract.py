@@ -210,6 +210,33 @@ def a5_network():
     rec("A5 DNS 解析", "INFO", None, dns, "A=%s" % addrs)
 
 
+# 上游"服务不可用"类状态码：这说明"没测成"，不说明"被测对象不合格"。
+# 两者混为一谈的后果：该组是必需检查，第三方一抖整个仓任何 PR 都合不了
+# （实测 2026-12-11：main d740a5b9 与 PR 分支同为 s01 PASS=1 FAIL=18，http=503）。
+UNAVAILABLE = (502, 503, 504)
+
+
+def mark_unavailable():
+    """把"端点不可用"导致的 FAIL 改判为 BLOCKED，并说明原因。
+
+    只在状态码属于 UNAVAILABLE、或网络异常文本里出现这些码时改判；契约层真正的
+    400/500 仍按 FAIL 处理——本函数不放过任何一个"确实答错了"的用例。
+    """
+    moved = []
+    for r in RESULTS:
+        if r.get("verdict") != "FAIL":
+            continue
+        st = r.get("status")
+        note = r.get("note") or ""
+        if st in UNAVAILABLE or any(str(c) in note for c in UNAVAILABLE):
+            r["verdict"] = "BLOCKED"
+            r["note"] = ("%s <端点不可用 http=%s：本用例未测成，不构成对契约的判定>"
+                         % (note, st if st is not None else "-")).strip()
+            moved.append(r.get("case"))
+    if moved:
+        print("[BLOCKED] 端点不可用，%d 条由 FAIL 改判为 BLOCKED；本次不对平台契约下结论" % len(moved))
+
+
 def main():
     print("=== A 组：平台契约实测 %s ===" % time.strftime("%Y-%m-%d %H:%M:%S"))
     for fn in (a1_availability, a2_resolve, a3_protocol, a4_concurrency, a5_network):
@@ -217,6 +244,7 @@ def main():
             fn()
         except Exception:
             rec(fn.__name__, "ERROR", None, None, traceback.format_exc().splitlines()[-1])
+    mark_unavailable()
     out = sys.argv[1] if len(sys.argv) > 1 else "s01_results.json"
     with open(out, "w", encoding="utf-8") as f:
         json.dump(RESULTS, f, ensure_ascii=False, indent=1)
