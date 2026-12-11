@@ -1,3 +1,15 @@
+## 未发布 — 2026-12-11（端点不可用改判 BLOCKED，把必需检查还给合并）
+
+- **s01：`502/503/504` 由 FAIL 改判 `BLOCKED`**。理由：端点不可用是环境事实，不是对被测对象的判定；契约层真正的 400/500 仍是 FAIL。改判集中在 `mark_unavailable()` 一处，逐条写明「端点不可用 http=…：本用例未测成」，并在组日志里打印改判条数。
+- 动因：main `d740a5b9` 与 PR 分支同为 `s01 PASS=1 FAIL=18`、`http=503`，而 s01 是必需检查，第三方一抖整仓不可合并（Issue #35）。
+- 实跑（端点仍在 503）：`--quick --only s01` → 回归 0、exit 0、`BLOCKED` 计入非失败。这是把「没测成」与「没通过」分开，不是把失败藏起来。
+
+## 未发布 — 2026-12-11（运行记录补上被测提交号）
+
+- **`summary.json` 新增 `subject_commit` 与 `subject_dirty`**：此前只记 `subject` 路径。路径不是树——同一路径明天可能是另一棵树——于是由这次运行派生的回归、工单与报告都无法指向当时测的是什么。取不到写 `None`，不静默省略，也不用当前 HEAD 冒充。
+- 实跑：`--quick --only s01 --subject <uibc-core>` → `subject_commit=42df78b5…`、`subject_dirty=false`、`totals=FAIL=18 PASS=1`；同一次运行在 CI（`d740a5b9`，main）读数一致。
+- 与 #35 分开：那条讲的是 `s01` 把上游 `503` 判成硬失败、且该组是必需检查；本条只补记录字段，不改判定口径。
+
 ## 未发布 — 2026-11-26（J18：两条能悄悄买到分的记录，和一条被写死的数量断言）
 
 - **J18 三条（新增）**：① 真跑记录不许改分——`docs/competitor-realrun.json` 每条 `affects_score` 必须显式为 `false`、`score_impact.changed_scores` 必须为 0、`exit_code == 0` 必须当且仅当 `failed == 0`、每条 sha 必须 40 位；② 301 必须在新闻下活着——`docs/refs-report.json` 里每条 `status=301` 的 `followed.status` 必须是 200，且 `summary.moved_verified == moved`、`dead == 0`、`dead_after_move == 0`；③ 被测仓必须自带这两条的反证测试（`test_parity_realrun.py` 的 `affects_score is False` 与 `test_refs_check.py` 的 `test_a_move_must_be_live_at_the_new_name`）。
