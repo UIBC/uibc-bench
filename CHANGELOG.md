@@ -1,3 +1,10 @@
+## 未发布 — 2026-12-11（三条断言按被测仓的退出码契约对齐）
+
+- **C3 / C4 / G6 三条接受 `exit=3`**：被测仓 `docs/EXIT-CODES.md` 与 `uibc_core/verify.py` 的 `EXIT_FOR_RESULT` 都写明 `INCONCLUSIVE: 3`。bench 的旧断言按 `0.5.1` 之前的映射写成 `1`，于是三条在 baseline 里由 PASS 变 FAIL——**是断言过期，不是被测物退化**。
+- 判据不变：C4 仍要求报告里出现 `INCONCLUSIVE`（判定语义），只把退出码从 `== 1` 改成 `== 3`；C3/G6 放宽到 `(0, 1, 3)`，`FAIL`/`ERROR`（1/6 之外）仍判失败。
+- 实跑（main `3c9bce1` + 本改动）：`--only s03,s07` → 回归 0、exit 0。
+- 派生发现：被测仓 `README.md` §357 仍写「INCONCLUSIVE，exit 1」，与它自己的 `EXIT-CODES.md` 冲突——那是被测仓的文档不一致，另记。
+
 ## 未发布 — 2026-12-11（端点不可用改判 BLOCKED，把必需检查还给合并）
 
 - **s01：`502/503/504` 由 FAIL 改判 `BLOCKED`**。理由：端点不可用是环境事实，不是对被测对象的判定；契约层真正的 400/500 仍是 FAIL。改判集中在 `mark_unavailable()` 一处，逐条写明「端点不可用 http=…：本用例未测成」，并在组日志里打印改判条数。
