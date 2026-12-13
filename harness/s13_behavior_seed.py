@@ -253,6 +253,42 @@ def main() -> int:
                 rec("refuse-a-deleted-evidence-index", "FAIL", "rc=%d, no reason found" % code, out)
         else:
             rec("refuse-a-deleted-evidence-index", "BLOCKED", "no evidence/index.json")
+
+        # 8/9. delegation chain: a valid chain is allowed, a widened one is denied with a finding.
+        # The subject signs chain records at test time, so the fixtures come from its own helpers.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            import tests.test_delegation_chain as T  # noqa: F401
+            valid = T._record(T._signed(T._default_chain()))
+            vp = os.path.join(work, "chain-valid.json")
+            with open(vp, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(valid, f, ensure_ascii=False, indent=2)
+            bodies = T._default_chain()
+            bodies[3]["tools"] = T._tools(region=("us",), doc=("d1", "d3"))
+            widened = T._record(T._signed(bodies))
+            wp = os.path.join(work, "chain-widened.json")
+            with open(wp, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(widened, f, ensure_ascii=False, indent=2)
+        except Exception as exc:
+            for name in ("admit-a-valid-delegation-chain", "refuse-a-widened-delegation-chain"):
+                rec(name, "BLOCKED", "subject fixture helpers unavailable: %r" % (exc,))
+        else:
+            code, out = run(subj, ["verify-delegation-chain", "--case", vp], work)
+            if code == 2:
+                rec("admit-a-valid-delegation-chain", "BLOCKED", "usage error rc=2")
+            elif code == 0 and "allow" in out.lower():
+                rec("admit-a-valid-delegation-chain", "PASS", "chain_valid (allow)")
+            else:
+                rec("admit-a-valid-delegation-chain", "FAIL", "rc=%d" % code, out)
+            code, out = run(subj, ["verify-delegation-chain", "--case", wp], work)
+            if code == 2:
+                rec("refuse-a-widened-delegation-chain", "BLOCKED", "usage error rc=2")
+            elif code != 0 and token_hit(out, ("widens", "deny", "escalat", "refus")):
+                rec("refuse-a-widened-delegation-chain", "PASS",
+                    "denied rc=%d with a finding" % code)
+            else:
+                rec("refuse-a-widened-delegation-chain", "FAIL", "rc=%d, no finding" % code, out)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
