@@ -13,13 +13,26 @@ footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4
 <h1>规则摘要</h1>
 <p>完整文本在仓库 <code>rules/RULES.md</code>、<code>SCORING.md</code>、<code>PRIVATE-SET.md</code>。本页只摘要，冲突以仓库为准。</p>
 
-<h2>一、三赛道</h2>
+<h2>一、三赛道（B 为主赛道）</h2>
+<p>Season 1 以 <b>B 破回执</b> 为主赛道；A 只需公开 Smoke + 回执即可上榜；C 面向工具作者。</p>
 <table>
-<tr><th>赛道</th><th>交什么</th><th>主指标</th></tr>
-<tr><td>A · Build</td><td>subject + 主体声明</td><td>verified → PASS 率 → FAIL 少</td></tr>
-<tr><td>B · Break</td><td>最小证据包</td><td>确认 break 数 → 最小性 → 影响面</td></tr>
-<tr><td>C · Instrument</td><td>gate/checker/judge</td><td>私有变异体捕获率 − 正控误杀率</td></tr>
+<tr><th>赛道</th><th>交什么</th><th>主指标</th><th>门槛</th></tr>
+<tr><td><b>B · 破回执（主）</b></td><td>一个<b>签名有效但违反规则</b>的回执 + 一句说明</td><td>确认 break 数 → 最小性 → 影响面</td><td>低：一条回执即可</td></tr>
+<tr><td>A · Build</td><td>subject + 公开 Smoke 回执</td><td>PASS 率 → FAIL 少</td><td>中：公开 Smoke + 回执（私有 Full 仅加分）</td></tr>
+<tr><td>C · Instrument</td><td>gate/checker/judge</td><td>私有变异体捕获率 − 正控误杀率</td><td>中：需说明检出/误杀</td></tr>
 </table>
+
+<h2>一之二、B 赛道三档</h2>
+<table>
+<tr><th>档</th><th>要破什么</th><th>示例</th><th>计入</th></tr>
+<tr><td>B1 破 schema</td><td>字段数/计数和/issuer 非空</td><td>13 字段、五项和不等于 total、空 issuer</td><td>1 个确认 break</td></tr>
+<tr><td>B2 破覆盖</td><td>total ≤ planned、exercised ≤ planned</td><td>exercised &gt; planned 但签名有效</td><td>1 个确认 break</td></tr>
+<tr><td>B3 破签名</td><td>规范化/签名覆盖范围</td><td>改一个签名字段但验签仍过</td><td>2 个确认 break（更难）</td></tr>
+</table>
+<p>判据：验证器对“合法签名 + 违规内容”给出 PASS（或对合法件给出 FAIL）即算 break；最小性指用最少的字段改动达成。</p>
+<p>奖励：被确认的 break 将<b>进入 v0.4 向量集并署名</b>（这是可兑现的，不只曝光）。</p>
+<p>先跑演示：<a href="compat/uibc-demo-20261213.zip">3 条命令 demo</a>（broken 回执 → FAIL → 修好 → PASS）。</p>
+
 
 <h2>二、排名门槛</h2>
 <ul>
