@@ -355,6 +355,31 @@ def main() -> int:
             else:
                 rec("refuse-the-second-applicable-reason", "FAIL",
                     "decision=%s reason=%s" % (v2.decision, v2.reason))
+
+        # 14/15. MCP authorization observation: every surface agreeing is valid; a resource
+        # metadata endpoint that is not served makes the verdict invalid with a named code.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            import tests.test_mcp_authz as M  # noqa: F401
+        except Exception as exc:
+            for name in ("admit-a-clean-mcp-observation",
+                         "refuse-an-mcp-observation-with-a-404-prm"):
+                rec(name, "BLOCKED", "subject mcp-authz helpers unavailable: %r" % (exc,))
+        else:
+            verdict, codes = M.mcp_authz.evaluate(M.observation())
+            if verdict == "valid" and codes == []:
+                rec("admit-a-clean-mcp-observation", "PASS", "valid, no codes")
+            else:
+                rec("admit-a-clean-mcp-observation", "FAIL",
+                    "verdict=%r codes=%r" % (verdict, codes))
+            verdict, codes = M.mcp_authz.evaluate(M.observation(prm={"status": 404}))
+            if verdict == "invalid" and "prm-not-served" in (codes or []):
+                rec("refuse-an-mcp-observation-with-a-404-prm", "PASS",
+                    "invalid: prm-not-served")
+            else:
+                rec("refuse-an-mcp-observation-with-a-404-prm", "FAIL",
+                    "verdict=%r codes=%r" % (verdict, codes))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
