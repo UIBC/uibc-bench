@@ -28,6 +28,23 @@ KIT = os.path.dirname(HERE)
 RESULTS = []
 
 
+
+
+def load_module(subj, rel, name):
+    """Load a subject test module by file path.
+
+    `import tests.<x>` depends on a `tests` package being importable at the head of sys.path; in
+    CI an installed `tests` package shadowed it and four classes reported BLOCKED for a reason
+    that had nothing to do with the subject. A file path cannot be shadowed.
+    """
+    import importlib.util
+    path = os.path.join(subj, rel)
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def rec(case, verdict, note="", body=None):
     RESULTS.append(dict(case=case, verdict=verdict, note=note,
                         body=None if body is None else str(body)[:600]))
@@ -260,7 +277,7 @@ def main() -> int:
         try:
             if subj not in sys.path:
                 sys.path.insert(0, subj)
-            import tests.test_delegation_chain as T  # noqa: F401
+            T = load_module(subj, 'tests/test_delegation_chain.py', 's13_tdc')
             valid = T._record(T._signed(T._default_chain()))
             vp = os.path.join(work, "chain-valid.json")
             with open(vp, "w", encoding="utf-8", newline="\n") as f:
@@ -296,7 +313,7 @@ def main() -> int:
         try:
             if subj not in sys.path:
                 sys.path.insert(0, subj)
-            import tests.test_revocation_list as R  # noqa: F401
+            R = load_module(subj, 'tests/test_revocation_list.py', 's13_trl')
         except Exception as exc:
             for name in ("admit-a-valid-revocation-chain", "refuse-a-replayed-revocation-list"):
                 rec(name, "BLOCKED", "subject revocation fixtures unavailable: %r" % (exc,))
@@ -328,7 +345,7 @@ def main() -> int:
         try:
             if subj not in sys.path:
                 sys.path.insert(0, subj)
-            import tests.test_refusal_reason as RF  # noqa: F401
+            RF = load_module(subj, 'tests/test_refusal_reason.py', 's13_trr')
         except Exception as exc:
             for name in ("admit-a-conformant-refusal-record",
                          "refuse-the-second-applicable-reason"):
@@ -362,7 +379,7 @@ def main() -> int:
         try:
             if subj not in sys.path:
                 sys.path.insert(0, subj)
-            import tests.test_mcp_authz as M  # noqa: F401
+            M = load_module(subj, 'tests/test_mcp_authz.py', 's13_tma')
         except Exception as exc:
             for name in ("admit-a-clean-mcp-observation",
                          "refuse-an-mcp-observation-with-a-404-prm"):
@@ -493,7 +510,7 @@ def main() -> int:
         try:
             if subj not in sys.path:
                 sys.path.insert(0, subj)
-            import tests.test_delegator_right as G  # noqa: F401
+            G = load_module(subj, 'tests/test_delegator_right.py', 's13_tdr')
         except Exception as exc:
             for name in ("admit-an-entitled-delegated-request",
                          "refuse-a-request-outside-the-chain"):
