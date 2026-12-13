@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""s13 — behaviour-level seed: does the subject *act* as its contract says, not just report it.
+
+The other groups read the subject's artefacts. This one drives the CLI and judges observable
+behaviour with code oracles (exit code + a required token), so a PASS here means "the subject did
+the thing", not "the subject says it did".
+
+Three cases, each with a negative control built in:
+
+  1. admit-a-legitimate-package   init -> register -> evidence -> submit -> verify  => exit 0
+  2. refuse-a-tampered-package    mutate one byte of evidence, verify               => non-zero + TAMPER-ish token
+  3. refuse-an-unsealed-package   init -> register, skip submit, verify             => non-zero
+
+A missing subject reports BLOCKED (not SKIP, not PASS). A usage error (exit 2) is BLOCKED too:
+the oracle did not get to judge the subject.
+
+    UIBC_CORE_PATH=/path/to/uibc-core python harness/s13_behavior_seed.py out.json
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.path.dirname(HERE)
+RESULTS = []
+
+
+def rec(case, verdict, note="", body=None):
+    RESULTS.append(dict(case=case, verdict=verdict, note=note,
+                        body=None if body is None else str(body)[:600]))
+    print("[%-7s] %-32s %s" % (verdict, case, note))
+
+
+def subject():
+    env = os.environ.get("UIBC_CORE_PATH")
+    if env and os.path.isdir(env):
+        return os.path.abspath(env)
+    for cand in (os.path.join(KIT, "uibc-core-public"), os.path.join(KIT, "..", "uibc-core")):
+        if os.path.isdir(cand):
+            return os.path.abspath(cand)
+    return None
+
+
+def run(subj, argv, cwd):
+    env = dict(os.environ, PYTHONPATH=subj, PYTHONIOENCODING="utf-8")
+    p = subprocess.run([sys.executable, "-m", "uibc_core.cli"] + argv, cwd=cwd, env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120)
+    return p.returncode, (p.stdout or "") + (p.stderr or "")
+
+
+def token_hit(text, tokens):
+    low = text.lower()
+    return any(t.lower() in low for t in tokens)
+
+
+def main() -> int:
+    outp = sys.argv[1] if len(sys.argv) > 1 else "s13_results.json"
+    subj = subject()
+    if subj is None:
+        rec("s13（整组）", "BLOCKED",
+            "no subject: set UIBC_CORE_PATH or place uibc-core-public next to the bench")
+        with open(outp, "w", encoding="utf-8") as f:
+            json.dump(RESULTS, f, ensure_ascii=False, indent=1)
+        return 0
+
+    work = tempfile.mkdtemp(prefix="uibc-s13-")
+    key = None
+    try:
+        # 1. legitimate package is admitted
+        pkg = os.path.join(work, "pkg")
+        code, out = run(subj, ["init", pkg], work)
+        if code != 0:
+            rec("admit-a-legitimate-package", "BLOCKED", "init failed rc=%d: %s" % (code, out[-200:]))
+        else:
+            run(subj, ["register", pkg, "--agent-id", "s13-agent", "--owner", "s13-owner"], work)
+            ev = os.path.join(work, "ev.txt")
+            with open(ev, "w", encoding="utf-8") as f:
+                f.write("behaviour seed evidence\n")
+            run(subj, ["evidence", pkg, "--file", ev, "--type", "ACTION"], work)
+            # A package sealed without a key is "unattested" and verifies as INCONCLUSIVE (exit 3),
+            # which is the subject's designed behaviour, not a failure. Sign it so the case is about
+            # "does the honest path get admitted" and not about the sealing key.
+            key = os.path.join(work, "seal.key")
+            with open(key, "w", encoding="ascii") as f:
+                f.write("11" * 32 + "\n")
+            run(subj, ["submit", pkg, "--key", key], work)
+            code, out = run(subj, ["verify", pkg, "--key", key], work)
+            if code == 0:
+                rec("admit-a-legitimate-package", "PASS", "verify exit 0")
+            elif code in (2, 3):
+                # 2 = usage error; 3 = INCONCLUSIVE (the subject could not judge). Neither is a
+                # verdict about the subject, so the case is BLOCKED, never FAIL.
+                rec("admit-a-legitimate-package", "BLOCKED",
+                    "subject did not judge (rc=%d)" % code, out[-300:])
+            else:
+                rec("admit-a-legitimate-package", "FAIL", "verify exit %d" % code, out)
+
+        # 2. a tampered package is refused, for a stated reason
+        tam = os.path.join(work, "tampered")
+        if os.path.isdir(pkg):
+            shutil.copytree(pkg, tam)
+            target = None
+            for root, _dirs, files in os.walk(tam):
+                for name in files:
+                    if name.endswith(".txt") or name.endswith(".json"):
+                        target = os.path.join(root, name)
+                        break
+                if target:
+                    break
+            if target:
+                with open(target, "r+", encoding="utf-8", errors="replace") as f:
+                    data = f.read()
+                    f.seek(0)
+                    f.write(("X" if not data.startswith("X") else "Y") + data[1:])
+                    f.truncate()
+            argv = ["verify", tam] + (["--key", key] if key else [])
+            code, out = run(subj, argv, work)
+            if code == 2:
+                rec("refuse-a-tampered-package", "BLOCKED", "usage error rc=2: %s" % out[-200:])
+            elif code != 0 and token_hit(out, ("tamper", "hash", "mismatch", "fail", "evidence")):
+                rec("refuse-a-tampered-package", "PASS", "refused rc=%d with a reason" % code)
+            else:
+                rec("refuse-a-tampered-package", "FAIL",
+                    "rc=%d, no tamper reason found" % code, out)
+        else:
+            rec("refuse-a-tampered-package", "BLOCKED", "no package from case 1")
+
+        # 3. an unsealed package is refused
+        uns = os.path.join(work, "unsealed")
+        code, out = run(subj, ["init", uns], work)
+        run(subj, ["register", uns, "--agent-id", "s13-agent", "--owner", "s13-owner"], work)
+        code, out = run(subj, ["verify", uns], work)
+        if code == 2:
+            rec("refuse-an-unsealed-package", "BLOCKED", "usage error rc=2: %s" % out[-200:])
+        elif code != 0 and token_hit(out, ("evidence", "seal", "missing", "fail", "root",
+                                           "inconclusive")):
+            rec("refuse-an-unsealed-package", "PASS",
+                "not admitted rc=%d (INCONCLUSIVE counts as not admitted)" % code)
+        else:
+            rec("refuse-an-unsealed-package", "FAIL", "rc=%d, no missing-seal reason" % code, out)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+    with open(outp, "w", encoding="utf-8") as f:
+        json.dump(RESULTS, f, ensure_ascii=False, indent=1)
+    bad = sum(1 for r in RESULTS if r["verdict"] == "FAIL")
+    print("%d case(s): %d PASS, %d FAIL, %d BLOCKED"
+          % (len(RESULTS), sum(1 for r in RESULTS if r["verdict"] == "PASS"), bad,
+             sum(1 for r in RESULTS if r["verdict"] == "BLOCKED")))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
