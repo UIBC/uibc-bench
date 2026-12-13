@@ -85,6 +85,7 @@ def main() -> int:
             # which is the subject's designed behaviour, not a failure. Sign it so the case is about
             # "does the honest path get admitted" and not about the sealing key.
             key = os.path.join(work, "seal.key")
+            seal_key = key
             with open(key, "w", encoding="ascii") as f:
                 f.write("11" * 32 + "\n")
             run(subj, ["submit", pkg, "--key", key], work)
@@ -397,9 +398,9 @@ def main() -> int:
                     identity = json.load(f)
                 with open(os.path.join(pkg, "manifest.json"), encoding="utf-8") as f:
                     manifest = json.load(f)
-                key = S.generate_key()
-                cert = C.issue_certificate(key, identity, manifest)
-                r = C.verify_certificate(key, cert, package_dir=pkg)
+                cert_key = S.generate_key()
+                cert = C.issue_certificate(cert_key, identity, manifest)
+                r = C.verify_certificate(cert_key, cert, package_dir=pkg)
                 if r.get("result") == "PASS":
                     rec("admit-a-signed-certificate", "PASS", "PASS over the sealed package")
                 else:
@@ -413,7 +414,7 @@ def main() -> int:
                         break
                 else:
                     bad["subject_agent"] = "someone-else"
-                r2 = C.verify_certificate(key, bad, package_dir=pkg)
+                r2 = C.verify_certificate(cert_key, bad, package_dir=pkg)
                 fails = {c.get("id") for c in (r2.get("checks") or []) if c.get("result") == "FAIL"}
                 if r2.get("result") == "FAIL" and "C5" in fails:
                     rec("refuse-a-tampered-certificate", "PASS", "FAIL with C5 (signature)")
@@ -423,6 +424,32 @@ def main() -> int:
             except Exception as exc:
                 for name in ("admit-a-signed-certificate", "refuse-a-tampered-certificate"):
                     rec(name, "FAIL", "unexpected %r" % (exc,))
+
+        # 18/19/20. lifecycle: a sealed package passes the gate, revocation is issued, and the
+        # same package is then refused. Gate exit 2 is the subject's DENY code, not a usage error.
+        if seal_key and os.path.isdir(pkg):
+            code, out = run(subj, ["gate", pkg, "--key", seal_key], work)
+            if code == 0:
+                rec("admit-a-gated-package", "PASS", "gate exit 0 (allow)")
+            else:
+                rec("admit-a-gated-package", "FAIL", "gate exit %d" % code, out)
+            rev = os.path.join(work, "revocation.json")
+            code, out = run(subj, ["revoke", pkg, "--key", seal_key, "--out", rev], work)
+            if code == 0 and os.path.isfile(rev):
+                rec("issue-a-revocation", "PASS", "revocation written")
+            else:
+                rec("issue-a-revocation", "FAIL", "rc=%d file=%s" % (code, os.path.isfile(rev)), out)
+            code, out = run(subj, ["gate", pkg, "--key", seal_key, "--revocation", rev], work)
+            # 2 is this subject's DENY code for the gate subcommand; the token is what makes it a
+            # refusal about revocation rather than about anything else.
+            if code != 0 and token_hit(out, ("revok", "denied", "deny")):
+                rec("refuse-a-revoked-package", "PASS", "denied rc=%d (revoked)" % code)
+            else:
+                rec("refuse-a-revoked-package", "FAIL", "rc=%d, no revocation reason" % code, out)
+        else:
+            for name in ("admit-a-gated-package", "issue-a-revocation",
+                         "refuse-a-revoked-package"):
+                rec(name, "BLOCKED", "no package or no key from case 1")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
