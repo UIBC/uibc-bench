@@ -209,6 +209,50 @@ def main() -> int:
                 rec("refuse-a-deleted-evidence-file", "FAIL", "rc=%d, no reason found" % code, out)
         else:
             rec("refuse-a-deleted-evidence-file", "BLOCKED", "no package from case 1")
+
+        # 6. a renamed agent in identity.json is refused (the seal covers identity, not only evidence)
+        ident = os.path.join(pkg, "identity.json")
+        if os.path.isfile(ident):
+            rn = os.path.join(work, "identity-renamed")
+            shutil.copytree(pkg, rn)
+            ipath = os.path.join(rn, "identity.json")
+            with open(ipath, encoding="utf-8") as f:
+                idoc = json.load(f)
+            for keyname in ("agent_id", "id"):
+                if isinstance(idoc.get(keyname), str):
+                    idoc[keyname] = "someone-else"
+                    break
+            else:
+                idoc["s13_marker"] = "renamed"
+            with open(ipath, "w", encoding="utf-8") as f:
+                json.dump(idoc, f, ensure_ascii=False, indent=2)
+            argv = ["verify", rn] + (["--key", key] if key else [])
+            code, out = run(subj, argv, work)
+            if code == 2:
+                rec("refuse-a-renamed-agent", "BLOCKED", "usage error rc=2")
+            elif code != 0 and token_hit(out, ("fail", "mismatch", "identity", "seal", "tamper")):
+                rec("refuse-a-renamed-agent", "PASS", "refused rc=%d with a reason" % code)
+            else:
+                rec("refuse-a-renamed-agent", "FAIL", "rc=%d, no reason found" % code, out)
+        else:
+            rec("refuse-a-renamed-agent", "BLOCKED", "no identity.json in the package")
+
+        # 7. a deleted evidence index is refused
+        idxsrc = os.path.join(pkg, "evidence", "index.json")
+        if os.path.isfile(idxsrc):
+            ni = os.path.join(work, "no-index")
+            shutil.copytree(pkg, ni)
+            os.remove(os.path.join(ni, "evidence", "index.json"))
+            argv = ["verify", ni] + (["--key", key] if key else [])
+            code, out = run(subj, argv, work)
+            if code == 2:
+                rec("refuse-a-deleted-evidence-index", "BLOCKED", "usage error rc=2")
+            elif code != 0 and token_hit(out, ("missing", "fail", "index", "evidence")):
+                rec("refuse-a-deleted-evidence-index", "PASS", "refused rc=%d with a reason" % code)
+            else:
+                rec("refuse-a-deleted-evidence-index", "FAIL", "rc=%d, no reason found" % code, out)
+        else:
+            rec("refuse-a-deleted-evidence-index", "BLOCKED", "no evidence/index.json")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
