@@ -142,6 +142,73 @@ def main() -> int:
                 "not admitted rc=%d (INCONCLUSIVE counts as not admitted)" % code)
         else:
             rec("refuse-an-unsealed-package", "FAIL", "rc=%d, no missing-seal reason" % code, out)
+
+        # 4. a rewritten manifest is refused (the seal covers the manifest, not only the evidence)
+        man = None
+        for name in ("manifest.json", "MANIFEST.json"):
+            cand = os.path.join(pkg, name)
+            if os.path.isfile(cand):
+                man = cand
+                break
+        if man and os.path.isdir(pkg):
+            tm = os.path.join(work, "manifest-tampered")
+            shutil.copytree(pkg, tm)
+            mpath = os.path.join(tm, os.path.basename(man))
+            with open(mpath, encoding="utf-8") as f:
+                doc = json.load(f)
+            # Flip the recorded evidence root: this is the value the seal is supposed to cover.
+            for keyname in ("evidence_root", "root"):
+                if isinstance(doc.get(keyname), str) and doc[keyname]:
+                    old = doc[keyname]
+                    doc[keyname] = ("0" if old[0] != "0" else "1") + old[1:]
+                    break
+            else:
+                doc["s13_marker"] = "tampered"
+            with open(mpath, "w", encoding="utf-8") as f:
+                json.dump(doc, f, ensure_ascii=False, indent=2)
+            argv = ["verify", tm] + (["--key", key] if key else [])
+            code, out = run(subj, argv, work)
+            if code == 2:
+                rec("refuse-a-rewritten-manifest", "BLOCKED", "usage error rc=2")
+            elif code != 0 and token_hit(out, ("fail", "mismatch", "hash", "seal", "tamper", "evidence")):
+                rec("refuse-a-rewritten-manifest", "PASS", "refused rc=%d with a reason" % code)
+            else:
+                rec("refuse-a-rewritten-manifest", "FAIL", "rc=%d, no reason found" % code, out)
+        else:
+            rec("refuse-a-rewritten-manifest", "BLOCKED", "no manifest in the package")
+
+        # 5. a deleted evidence file is refused
+        if os.path.isdir(pkg):
+            dmg = os.path.join(work, "evidence-deleted")
+            shutil.copytree(pkg, dmg)
+            victim = None
+            idx = os.path.join(dmg, "evidence", "index.json")
+            if os.path.isfile(idx):
+                with open(idx, encoding="utf-8") as f:
+                    entries = (json.load(f) or {}).get("entries") or []
+                if entries and entries[0].get("path"):
+                    victim = os.path.join(dmg, "evidence", entries[0]["path"])
+            if victim is None:
+                # fall back to any evidence payload, never the lock file
+                for root, _dirs, files in os.walk(os.path.join(dmg, "evidence")):
+                    for name in files:
+                        if name != ".lock":
+                            victim = os.path.join(root, name)
+                            break
+                    if victim:
+                        break
+            if victim:
+                os.remove(victim)
+            argv = ["verify", dmg] + (["--key", key] if key else [])
+            code, out = run(subj, argv, work)
+            if code == 2:
+                rec("refuse-a-deleted-evidence-file", "BLOCKED", "usage error rc=2")
+            elif code != 0 and token_hit(out, ("missing", "fail", "evidence", "hash")):
+                rec("refuse-a-deleted-evidence-file", "PASS", "refused rc=%d with a reason" % code)
+            else:
+                rec("refuse-a-deleted-evidence-file", "FAIL", "rc=%d, no reason found" % code, out)
+        else:
+            rec("refuse-a-deleted-evidence-file", "BLOCKED", "no package from case 1")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
