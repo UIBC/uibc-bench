@@ -529,6 +529,31 @@ def main() -> int:
                     "deny (%s)" % got.get("reason"))
             else:
                 rec("refuse-a-request-outside-the-chain", "FAIL", "got=%r" % (got,))
+
+        # 25/26. revocation delta: a two-list chain accepts and carries the new revocation; the
+        # same list replayed a second time is not accepted.
+        try:
+            D = load_module(subj, "tests/test_revocation_delta.py", "s13_trd")
+        except Exception as exc:
+            for name in ("admit-a-valid-revocation-delta",
+                         "refuse-a-replayed-revocation-delta"):
+                rec(name, "BLOCKED", "subject revocation-delta fixtures unavailable: %r" % (exc,))
+        else:
+            list1 = D._signed(D._body("A", 1))
+            list2 = D._signed(D._body("A", 2, [D._entry("agent", "agent:alpha")], D.T1,
+                                      previous=D._digest(list1["body"])))
+            got = D.rd.verify_chain([D.ROOT_A], [list1, list2])
+            if got.get("decision") == "accept" and "agent:alpha" in (
+                    (got.get("state") or {}).get("revoked", {}).get("agent") or []):
+                rec("admit-a-valid-revocation-delta", "PASS", "accept, alpha carried forward")
+            else:
+                rec("admit-a-valid-revocation-delta", "FAIL", "got=%r" % (got,))
+            replay = D.rd.verify_chain([D.ROOT_A], [list1, list1])
+            if replay.get("decision") != "accept":
+                rec("refuse-a-replayed-revocation-delta", "PASS",
+                    "refused (%s)" % replay.get("reason"))
+            else:
+                rec("refuse-a-replayed-revocation-delta", "FAIL", "got=%r" % (replay,))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
