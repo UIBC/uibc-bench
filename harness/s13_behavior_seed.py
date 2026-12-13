@@ -321,6 +321,40 @@ def main() -> int:
                         "refused for another reason: %s" % reason)
             except Exception as exc:
                 rec("refuse-a-replayed-revocation-list", "FAIL", "unexpected %r" % (exc,))
+
+        # 12/13. refusal reason: a permit over no condition is conformant; when two conditions
+        # apply, the code must be the FIRST one, not any applicable one.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            import tests.test_refusal_reason as RF  # noqa: F401
+        except Exception as exc:
+            for name in ("admit-a-conformant-refusal-record",
+                         "refuse-the-second-applicable-reason"):
+                rec(name, "BLOCKED", "subject refusal-reason helpers unavailable: %r" % (exc,))
+        else:
+            rr = RF.rr
+            v = rr.judge_record(RF._record())
+            if v.decision == rr.CONFORMANT:
+                rec("admit-a-conformant-refusal-record", "PASS",
+                    "conformant, reason=%s" % v.reason)
+            else:
+                rec("admit-a-conformant-refusal-record", "FAIL",
+                    "decision=%s reason=%s" % (v.decision, v.reason))
+            # two conditions apply; the record names the second one
+            bad = RF._record(facts={"bindingMismatch": True, "evidenceExpired": True},
+                             response={"reason": "evidence_expired"})
+            v2 = rr.judge_record(bad)
+            # The subject names the class of error ("a later applicable value was emitted") rather
+            # than the first value itself; either is a refusal, but only the class tells the caller
+            # that the ordering rule, not the condition, was violated.
+            if v2.decision != rr.CONFORMANT and v2.reason in ("later_value_emitted",
+                                                              "evidence_binding_mismatch"):
+                rec("refuse-the-second-applicable-reason", "PASS",
+                    "rejected, reason=%s" % v2.reason)
+            else:
+                rec("refuse-the-second-applicable-reason", "FAIL",
+                    "decision=%s reason=%s" % (v2.decision, v2.reason))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
