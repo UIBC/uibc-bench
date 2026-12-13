@@ -487,6 +487,31 @@ def main() -> int:
                 rec("refuse-a-tampered-cose-corpus", "PASS", "0/1 answers conform, rc=%d" % code)
             else:
                 rec("refuse-a-tampered-cose-corpus", "FAIL", "rc=%d" % code, out)
+
+        # 23/24. delegator right: a request inside a chain that narrows on every hop is entitled;
+        # a request for an operation no grant in the chain names is denied.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            import tests.test_delegator_right as G  # noqa: F401
+        except Exception as exc:
+            for name in ("admit-an-entitled-delegated-request",
+                         "refuse-a-request-outside-the-chain"):
+                rec(name, "BLOCKED", "subject delegator-right helpers unavailable: %r" % (exc,))
+        else:
+            ok = G.dr.judge_record(G._base())
+            if ok.get("decision") == "allow" and ok.get("reason") == "entitled":
+                rec("admit-an-entitled-delegated-request", "PASS", "allow, entitled")
+            else:
+                rec("admit-an-entitled-delegated-request", "FAIL", "got=%r" % (ok,))
+            rec_bad = G._base()
+            rec_bad["request"]["operation"] = "ticket.delete"
+            got = G.dr.judge_record(rec_bad)
+            if got.get("decision") == "deny":
+                rec("refuse-a-request-outside-the-chain", "PASS",
+                    "deny (%s)" % got.get("reason"))
+            else:
+                rec("refuse-a-request-outside-the-chain", "FAIL", "got=%r" % (got,))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
