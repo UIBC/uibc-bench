@@ -380,6 +380,49 @@ def main() -> int:
             else:
                 rec("refuse-an-mcp-observation-with-a-404-prm", "FAIL",
                     "verdict=%r codes=%r" % (verdict, codes))
+
+        # 16/17. certificate: issue over a sealed package verifies PASS; a changed evidence root
+        # fails the signature check (C5), not some unrelated check.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            from uibc_core import certificate as C  # noqa: F401
+            from uibc_core import signing as S  # noqa: F401
+        except Exception as exc:
+            for name in ("admit-a-signed-certificate", "refuse-a-tampered-certificate"):
+                rec(name, "BLOCKED", "subject certificate module unavailable: %r" % (exc,))
+        else:
+            try:
+                with open(os.path.join(pkg, "identity.json"), encoding="utf-8") as f:
+                    identity = json.load(f)
+                with open(os.path.join(pkg, "manifest.json"), encoding="utf-8") as f:
+                    manifest = json.load(f)
+                key = S.generate_key()
+                cert = C.issue_certificate(key, identity, manifest)
+                r = C.verify_certificate(key, cert, package_dir=pkg)
+                if r.get("result") == "PASS":
+                    rec("admit-a-signed-certificate", "PASS", "PASS over the sealed package")
+                else:
+                    rec("admit-a-signed-certificate", "FAIL",
+                        "result=%r" % (r.get("result"),))
+                bad = json.loads(json.dumps(cert))
+                for keyname in ("evidence_root", "root"):
+                    if isinstance(bad.get(keyname), str) and bad[keyname]:
+                        old = bad[keyname]
+                        bad[keyname] = ("0" if old[0] != "0" else "1") + old[1:]
+                        break
+                else:
+                    bad["subject_agent"] = "someone-else"
+                r2 = C.verify_certificate(key, bad, package_dir=pkg)
+                fails = {c.get("id") for c in (r2.get("checks") or []) if c.get("result") == "FAIL"}
+                if r2.get("result") == "FAIL" and "C5" in fails:
+                    rec("refuse-a-tampered-certificate", "PASS", "FAIL with C5 (signature)")
+                else:
+                    rec("refuse-a-tampered-certificate", "FAIL",
+                        "result=%r failing=%r" % (r2.get("result"), sorted(fails)))
+            except Exception as exc:
+                for name in ("admit-a-signed-certificate", "refuse-a-tampered-certificate"):
+                    rec(name, "FAIL", "unexpected %r" % (exc,))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
