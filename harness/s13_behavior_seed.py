@@ -450,6 +450,43 @@ def main() -> int:
             for name in ("admit-a-gated-package", "issue-a-revocation",
                          "refuse-a-revoked-package"):
                 rec(name, "BLOCKED", "no package or no key from case 1")
+
+        # 21/22. COSE statements: a freshly emitted corpus verifies; one flipped byte does not.
+        cose = os.path.join(work, "cose")
+        seed = "11" * 32
+        kid = "22" * 32
+        code, out = run(subj, ["emit-cose", "--out", cose, "--at", "1790000000",
+                               "--exp", "1890000000", "--nbf", "1700000000",
+                               "--seed-hex", seed, "--ts-seed-hex", seed,
+                               "--kid-hex", kid, "--ts-kid-hex", kid, "--count", "1"], work)
+        if code != 0:
+            for name in ("admit-a-signed-cose-corpus", "refuse-a-tampered-cose-corpus"):
+                rec(name, "BLOCKED", "emit-cose failed rc=%d" % code, out[-300:])
+        else:
+            code, out = run(subj, ["verify-cose", "--manifest", os.path.join(cose, "MANIFEST.json"),
+                                   "--statements", os.path.join(cose, "statements"),
+                                   "--at", "1790000000"], work)
+            if code == 0 and "1/1" in out:
+                rec("admit-a-signed-cose-corpus", "PASS", "1/1 answers conform")
+            else:
+                rec("admit-a-signed-cose-corpus", "FAIL", "rc=%d" % code, out)
+            files = []
+            for root, _dirs, names in os.walk(os.path.join(cose, "statements")):
+                files.extend(os.path.join(root, n) for n in names)
+            if files:
+                victim = sorted(files)[0]
+                with open(victim, "rb") as f:
+                    raw = bytearray(f.read())
+                raw[0] ^= 1
+                with open(victim, "wb") as f:
+                    f.write(raw)
+            code, out = run(subj, ["verify-cose", "--manifest", os.path.join(cose, "MANIFEST.json"),
+                                   "--statements", os.path.join(cose, "statements"),
+                                   "--at", "1790000000"], work)
+            if code != 0 and "0/1" in out:
+                rec("refuse-a-tampered-cose-corpus", "PASS", "0/1 answers conform, rc=%d" % code)
+            else:
+                rec("refuse-a-tampered-cose-corpus", "FAIL", "rc=%d" % code, out)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
