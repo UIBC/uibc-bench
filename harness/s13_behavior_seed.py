@@ -289,6 +289,38 @@ def main() -> int:
                     "denied rc=%d with a finding" % code)
             else:
                 rec("refuse-a-widened-delegation-chain", "FAIL", "rc=%d, no finding" % code, out)
+
+        # 10/11. revocation list: a valid chain is in force; replaying the list in force is a
+        # rollback. The subject ships signed fixtures inside its own test module.
+        try:
+            if subj not in sys.path:
+                sys.path.insert(0, subj)
+            import tests.test_revocation_list as R  # noqa: F401
+        except Exception as exc:
+            for name in ("admit-a-valid-revocation-chain", "refuse-a-replayed-revocation-list"):
+                rec(name, "BLOCKED", "subject revocation fixtures unavailable: %r" % (exc,))
+        else:
+            rl = R.rl
+            got = rl.verify_chain([R.ROOT_A], [R.FIXTURES["L1"], R.FIXTURES["L2"]])
+            if got.get("verdict") == "valid" and got.get("reason") == "in_force":
+                rec("admit-a-valid-revocation-chain", "PASS",
+                    "valid, in_force, seq=%s" % (got.get("state") or {}).get("seq"))
+            else:
+                rec("admit-a-valid-revocation-chain", "FAIL", "verdict=%r reason=%r"
+                    % (got.get("verdict"), got.get("reason")))
+            try:
+                state = rl.apply(rl.RevocationState([R.ROOT_A]), R.FIXTURES["L1"])
+                rl.apply(state, R.FIXTURES["L1"])
+                rec("refuse-a-replayed-revocation-list", "FAIL", "replay was accepted")
+            except rl.Refusal as exc:
+                reason = str(exc)
+                if "rollback" in reason:
+                    rec("refuse-a-replayed-revocation-list", "PASS", reason)
+                else:
+                    rec("refuse-a-replayed-revocation-list", "FAIL",
+                        "refused for another reason: %s" % reason)
+            except Exception as exc:
+                rec("refuse-a-replayed-revocation-list", "FAIL", "unexpected %r" % (exc,))
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
