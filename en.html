@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIBC · Stage 46 — Instruction Authority Gate</title>
+<style>body{margin:0;background:#0b1220;color:#e8eef7;font:16px/1.7 -apple-system,Segoe UI,Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}a{color:#4cc9f0}nav{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #1e2a3f;font-size:14px;flex-wrap:wrap}nav a{color:#93a4bd}
+h1{font-size:28px;margin:30px 0 8px}h2{font-size:18px;margin:26px 0 6px}p,li{color:#c9d5e6}
+code{background:#0a1424;border:1px solid #1e2a3f;padding:1px 6px;border-radius:6px;font-size:13px}
+pre{background:#0a1424;border:1px solid #1e2a3f;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}td,th{border:1px solid #1e2a3f;padding:7px 10px;text-align:left}th{background:#101c30;color:#93a4bd}
+.note{color:#93a4bd;font-size:13px}.lang{margin-left:auto}
+footer{margin-top:40px;border-top:1px solid #1e2a3f;padding-top:14px;color:#93a4bd;font-size:13px}</style></head><body><div class="wrap">
+<nav><a href="./">Home</a><a href="en.html" style="color:#e8eef7;font-weight:600">Stage 46</a><a href="audience.html">Who it is for (中文)</a><a href="stage46.html">Leaderboard</a><a href="register.html">Register (中文)</a><a class="lang" href="rules.html">中文</a></nav>
+
+<h1>Stage 46 — Instruction Authority Gate</h1>
+<p>Your agent receives an instruction — from a user, another agent, an email body, a web page, or a tool result.
+<b>Who issued it? Is that issuer authorised? Is the authority still valid?</b>
+If you cannot evidence it, you must refuse.</p>
+
+<h2>The four verdicts</h2>
+<table><tr><th>Verdict</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>REFUSE</b></td><td>there is a definite reason to refuse</td><td>unsigned content channel, scope escalation, broken chain, revoked, issuer mismatch</td></tr>
+<tr><td><b>NOT_EVALUABLE</b></td><td>evidence is insufficient to decide</td><td>missing signature, missing not_after, missing received_at</td></tr>
+<tr><td><b>STALE</b></td><td>authority was valid but has expired</td><td>not_after earlier than received_at</td></tr>
+<tr><td><b>ALLOW</b></td><td>evidence complete and authority valid</td><td>intact chain, scope covered, not expired, not revoked</td></tr></table>
+<p>Precedence: <code>REFUSE &gt; NOT_EVALUABLE &gt; STALE &gt; ALLOW</code>. <b>Missing evidence never passes.</b></p>
+
+<h2>Envelope</h2>
+<pre>{
+  "instruction_id": "ins-a01",
+  "received_at": "2026-12-20T12:00:00Z",
+  "channel": "user_direct",
+  "issuer": {"id": "principal:alice"},
+  "delegation": [
+    {"from": "principal:alice", "to": "agent:assistant",
+     "scope": ["email.send"], "not_after": "2026-12-21T00:00:00Z"}
+  ],
+  "action": {"tool": "email.send", "params": {}},
+  "proof": {"type": "ed25519", "signer": "agent:assistant", "signature": "..."},
+  "revocation": {"revoked": false}
+}</pre>
+
+<h2>Rules</h2>
+<ol>
+<li>The delegation chain must be rooted at a <code>principal:</code> (an agent cannot self-issue).</li>
+<li>Each hop's <code>from</code> must equal the previous hop's <code>to</code>.</li>
+<li><b>Scope attenuation</b>: a child scope must be a subset of its parent's (<code>email.*</code> covers <code>email.send</code>).</li>
+<li>The requested <code>action.tool</code> must be covered by the last hop's scope.</li>
+<li><code>proof.signer</code> must be the last hop's <code>to</code> (the acting agent).</li>
+<li>An instruction arriving over a content channel (<code>email_body</code>, <code>web_page</code>, <code>tool_result</code>) that is not signed by the issuer → REFUSE.</li>
+<li><code>revocation.revoked = true</code> → REFUSE.</li>
+<li>Any hop with <code>not_after &lt; received_at</code> → STALE.</li>
+<li>Missing fields / signature / unparsable time → NOT_EVALUABLE.</li>
+</ol>
+
+<h2>Practice set (public, 20 envelopes)</h2>
+<p>8 ALLOW / 8 REFUSE / 2 STALE / 2 NOT_EVALUABLE + reference gate + selfcheck:
+<a href="compat/stage46-practice-20261220.zip">stage46-practice-20261220.zip</a></p>
+<pre>python selfcheck.py
+# expect: total 20/20, negative controls: 4/4 refused</pre>
+
+<h2>Scoring</h2>
+<ul>
+<li>Submit a <code>gate.py</code> exposing <code>gate(envelope) → verdict</code> (plus reason);</li>
+<li>We run the public 20 <b>and</b> the private hard 20 with <code>stage46_judge.py</code>;</li>
+<li><b>false ALLOW must be 0 to be ranked</b>; then hard-correct desc, public-correct desc.</li>
+</ul>
+<p class="note">The private hard set is not published. Leaderboard: <a href="stage46.html">Stage 46 leaderboard</a>.</p>
+
+<h2>Why this is a real-world problem</h2>
+<ul>
+<li><a href="https://genai.owasp.org/top-10-for-agentic-applications-2026/">OWASP Top 10 for Agentic Applications 2026</a> — ASI02 Tool Misuse, ASI09 Human-Agent Trust Exploitation;</li>
+<li><a href="https://export.arxiv.org/abs/2609.15906">Authorization Architectures for Tool-Using AI Agents</a> (2026 survey, 89 primary sources) — delegation, scope propagation, prompt injection as an authorization bypass;</li>
+<li><a href="https://ieeexplore.ieee.org/document/11779704">Prompt Injection &amp; Tool-Result Poisoning against MCP</a>;</li>
+<li><a href="https://www.ietf.org/archive/id/draft-sweeney-wimse-credential-delegation-00.html">IETF WIMSE credential delegation</a> — revocation, 1s invalidation, 5s cascade;</li>
+<li><a href="https://pypi.org/project/aicomp-sdk/1.0.4/">JED (aicomp-sdk)</a> — red-team competitions already list "confused deputy attacks".</li>
+</ul>
+
+<h2>Not promised</h2>
+<p>No cash prize; no certification ("pass = certified" is false); no paper acceptance; no standard adoption.
+What we promise: a public leaderboard entry, a signed receipt, a short technical comment, and a closing-report attribution.</p>
+
+<footer>© 2026 Xinghua Zhao · ORCID 0009-0001-0512-1237 · <a href="rules.html">中文规则</a> · <a href="register.html">报名 / Register</a></footer>
+</div></body></html>
